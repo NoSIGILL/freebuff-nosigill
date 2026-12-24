@@ -59,7 +59,18 @@ stage_deps() {
   df_h
 }
 
+HOST_BUN_VERSION="1.3.14"
+HOST_BUN_SHA256="${HOST_BUN_SHA256:-}"
+
 stage_bun() {
+  log "fetch the official bun $HOST_BUN_VERSION (host toolchain — freebuff pins it; the dts-bundle-generator sdk build dies on newer hosts: ts.sys undefined)"
+  curl -fsSL "https://github.com/oven-sh/bun/releases/download/bun-v$HOST_BUN_VERSION/bun-linux-x64.zip" -o "$WORK/host-bun.zip"
+  mkdir -p "$WORK/host-bun"
+  python3 -c "import zipfile; zipfile.ZipFile('$WORK/host-bun.zip').extractall('$WORK/host-bun')"
+  HB="$WORK/host-bun/bun-linux-x64/bun"
+  [ -x "$HB" ] || HB=$(find "$WORK/host-bun" -name bun -type f | head -1)
+  "$HB" --version | grep -qx "$HOST_BUN_VERSION" || die "unexpected host bun version"
+
   log "fetch bun-nosigill $BUN_NOSIGILL_RELEASE (the SSE2 compile templates)"
   local base="https://github.com/NoSIGILL/bun-nosigill/releases/download/$BUN_NOSIGILL_RELEASE"
   curl -fsSL "$base/bun-1.5.0-nosigill-linux-x64-sse2.tar.gz" -o "$WORK/bun-linux.tar.gz"
@@ -148,8 +159,9 @@ stage_source() {
 
 stage_build() {
   local src="$WORK/src"
-  log "bun install the workspace (with the SSE2 bun on PATH)"
-  export PATH="$WORK/bun-linux:$PATH"
+  log "bun install + sdk with the HOST bun $HOST_BUN_VERSION; compile template stays bun-nosigill"
+  export PATH="$WORK/host-bun:$PATH"
+  hash -r
   bun --version
   (cd "$src" && bun install > "$WORK/bun-install.log" 2>&1) \
     || { tail -40 "$WORK/bun-install.log" >&2; die "bun install failed"; }
