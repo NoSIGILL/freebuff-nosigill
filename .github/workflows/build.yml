@@ -28,7 +28,8 @@ jobs:
       - name: Run the NoSIGILL build
         env:
           # pinned snapshot of CodebuffAI/freebuff main (2026-12-24)
-          FREEBUFF_SHA256: 0aed97759f665933bac5e5245044dfbfcb4784bfbb04bea86d47a0db770e0624
+          # pinned snapshot: CodebuffAI/freebuff@b3cf2cb4 (main @ 2026-12-24)
+          FREEBUFF_SHA256: 6b68debdfd2c51a666789cf91ccc494e1e4dc1ce13578ba2167f05d8ad0ba1e3
           FREEBUFF_VERSION: 0.2.39-nosigill.1
           ZIG_0152_SHA256: 02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239
         run: bash scripts/ci-build.sh 2>&1 | tee build.log

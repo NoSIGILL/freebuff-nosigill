@@ -23,7 +23,7 @@
 #   3. the CLI runs a headless --version smoke on this host
 set -euo pipefail
 
-FREEBUFF_REF="main"
+FREEBUFF_REF="b3cf2cb4b1bc090c62679ccede3a45d540608c6c"  # main @ 2026-12-24
 FREEBUFF_SHA256="${FREEBUFF_SHA256:?set by workflow}"
 FREEBUFF_VERSION="${FREEBUFF_VERSION:-0.2.39-nosigill.1}"
 OPENTUI_REF="v0.3.4"
@@ -131,7 +131,7 @@ stage_source() {
   log "fetch CodebuffAI/freebuff @ $FREEBUFF_REF (pinned snapshot + sha256)"
   local tgz="$WORK/freebuff.tar.gz"
   curl -fsSL --retry 5 -o "$tgz" \
-    "https://github.com/CodebuffAI/freebuff/archive/refs/heads/$FREEBUFF_REF.tar.gz" \
+    "https://github.com/CodebuffAI/freebuff/archive/$FREEBUFF_REF.tar.gz" \
     || die "freebuff source download failed"
   echo "$FREEBUFF_SHA256  $tgz" | sha256sum --check --quiet \
     || die "freebuff source sha256 mismatch (main moved — update the pin)"
