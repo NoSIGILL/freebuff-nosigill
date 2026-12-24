@@ -1,0 +1,49 @@
+diff --git a/cli/scripts/build-binary.ts b/cli/scripts/build-binary.ts
+index cfd2388..4ee9650 100644
+--- a/cli/scripts/build-binary.ts
++++ b/cli/scripts/build-binary.ts
+@@ -4,6 +4,7 @@ import { spawnSync, type SpawnSyncOptions } from 'child_process'
+ import { createRequire } from 'module'
+ import {
+   chmodSync,
++  copyFileSync,
+   existsSync,
+   mkdirSync,
+   readFileSync,
+@@ -352,6 +353,36 @@ function prepareOpenTuiNativeBundle(targetInfo: TargetInfo) {
+           ],
+           { env: process.env },
+         )
++
++        // NoSIGILL: overwrite the freshly installed native library with the
++        // SSE2-floor rebuild (NOSIGILL_OPENTUI_* env, absolute paths). The
++        // receipt is sealed AFTER this, so it records our file. Without this
++        // the AVX/TZCNT-carrying npm prebuilt would be embedded into the
++        // compiled binary (linux 0.3.4: 25 TZCNT; win32: 56 TZCNT).
++        {
++          const libName =
++            targetInfo.platform === 'win32' ? 'opentui.dll' : 'libopentui.so'
++          const envKey =
++            targetInfo.platform === 'win32'
++              ? 'NOSIGILL_OPENTUI_WIN'
++              : targetInfo.libc === 'musl'
++                ? 'NOSIGILL_OPENTUI_MUSL'
++                : 'NOSIGILL_OPENTUI_LINUX'
++          const nosigillLib = process.env[envKey]
++          if (nosigillLib) {
++            const stagedLib = join(
++              stagingRoot,
++              'node_modules',
++              '@opentui',
++              packageFolder,
++              libName,
++            )
++            copyFileSync(nosigillLib, stagedLib)
++            logAlways(
++              `NoSIGILL: replaced ${packageName} native lib with ${nosigillLib}`,
++            )
++          }
++        }
+       },
+     })
+ 

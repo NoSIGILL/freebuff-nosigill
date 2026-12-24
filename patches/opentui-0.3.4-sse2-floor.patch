@@ -1,0 +1,20 @@
+diff --git a/packages/core/src/zig/build.zig b/packages/core/src/zig/build.zig
+index 9034757..8578979 100644
+--- a/packages/core/src/zig/build.zig
++++ b/packages/core/src/zig/build.zig
+@@ -427,7 +427,14 @@ fn buildTarget(
+     build_options: *std.Build.Step.Options,
+     macos_sdk_path: ?[]const u8,
+ ) !void {
+-    const target_query = try std.Target.Query.parse(.{ .arch_os_abi = zig_target });
++    var target_query = try std.Target.Query.parse(.{ .arch_os_abi = zig_target });
++    // NoSIGILL: pin the baseline CPU model for x86_64 so @clz/@ctz lower to
++    // bsr/bsf (the lzcnt/tzcnt encodings execute with DIFFERENT semantics on
++    // CPUs without ABM/BMI1: lzcnt(0) returns garbage via rep-bsr) and C code
++    // (miniaudio's dr_flac) compiles at the SSE2 floor.
++    if (target_query.cpu_arch == .x86_64) {
++        target_query.cpu_model = .baseline;
++    }
+     const target = b.resolveTargetQuery(target_query);
+ 
+     if (target.result.os.tag == .macos and macos_sdk_path == null) {

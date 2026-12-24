@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+            /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Run the NoSIGILL build
+        env:
+          # pinned snapshot of CodebuffAI/freebuff main (2026-12-24)
+          FREEBUFF_SHA256: 0aed97759f665933bac5e5245044dfbfcb4784bfbb04bea86d47a0db770e0624
+          FREEBUFF_VERSION: 0.2.39-nosigill.1
+          ZIG_0152_SHA256: 02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239
+        run: bash scripts/ci-build.sh 2>&1 | tee build.log
+
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: freebuff-nosigill-build
+          path: |
+            .nosigill/out/**
+            build.log
+          if-no-files-found: warn
+          retention-days: 14
