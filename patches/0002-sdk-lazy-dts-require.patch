@@ -1,0 +1,26 @@
+diff --git a/sdk/scripts/build.ts b/sdk/scripts/build.ts
+index d97e978..75d74f0 100644
+--- a/sdk/scripts/build.ts
++++ b/sdk/scripts/build.ts
+@@ -5,7 +5,10 @@ import { mkdir, cp, readFile, writeFile, rm } from 'fs/promises'
+ import Module from 'module'
+ import { delimiter, dirname, join, relative, resolve } from 'path'
+ 
+-import { generateDtsBundle } from 'dts-bundle-generator'
++// NoSIGILL: lazy require — dts-bundle-generator touches ts.sys at module
++// load time, which breaks under bun's CJS interop (ts.sys undefined);
++--no-types builds must not even load it.
++declare const require: (id: string) => typeof import('dts-bundle-generator')
+ 
+ import { findWithheldSources, parseExportManifest } from './bundle-source-guard'
+ 
+@@ -148,7 +151,8 @@ async function build() {
+   if (withTypes) {
+     console.log('📝 Generating and bundling TypeScript declarations...')
+     try {
+-      const [bundle] = generateDtsBundle(
++      const { generateDtsBundle } = require('dts-bundle-generator')
++    const [bundle] = generateDtsBundle(
+         [
+           {
+             filePath: 'src/index.ts',
