@@ -179,6 +179,19 @@ stage_build() {
   export NOSIGILL_OPENTUI_MUSL="$opentui_musl"
   export NOSIGILL_OPENTUI_WIN="$opentui_win"
 
+  # The build inlines NEXT_PUBLIC_* into the binary (build-binary.ts
+  # --define) and the smoke test runs it with a clean environment. Values
+  # mirror freebuff's own ci.yml: the schema needs non-empty strings, not
+  # real keys.
+  export NEXT_PUBLIC_CB_ENVIRONMENT=prod
+  export NEXT_PUBLIC_CODEBUFF_APP_URL=https://codebuff.com
+  export NEXT_PUBLIC_SUPPORT_EMAIL=support@freebuff.com
+  export NEXT_PUBLIC_POSTHOG_API_KEY=ci-not-a-key
+  export NEXT_PUBLIC_POSTHOG_HOST_URL=https://us.i.posthog.com
+  export NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=ci-not-a-key
+  export NEXT_PUBLIC_STRIPE_CUSTOMER_PORTAL=https://billing.stripe.com/p/login/test
+  export NEXT_PUBLIC_WEB_PORT=3000
+
   log "build the linux-x64 freebuff binary (template: bun-nosigill 1.5.0 SSE2)"
   (cd "$src" && BUN_COMPILE_EXECUTABLE_PATH="$WORK/bun-linux/bun" \
      bun freebuff/cli/build.ts "$FREEBUFF_VERSION" > "$WORK/build-cli-linux.log" 2>&1) \
@@ -208,8 +221,8 @@ stage_gate_and_smoke() {
   python3 ${REPO_DIR}/tools/cmp_exec_sections.py "$WORK/bun-windows/bun.exe" "$win" \
     | tee "$WORK/cmp-windows.txt"
 
-  log "smoke: linux freebuff --version (headless)"
-  "$lin" --version || true
+  log "smoke: linux freebuff --version (headless, production env inlined)"
+  "$lin" --version
   df_h
 }
 
