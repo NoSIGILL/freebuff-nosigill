@@ -162,8 +162,9 @@ stage_source() {
 stage_build() {
   local src="$WORK/src"
   log "bun install + sdk with the HOST bun $HOST_BUN_VERSION; compile template stays bun-nosigill"
-  export PATH="$WORK/host-bun:$PATH"
+  export PATH="$(dirname "$HB"):$PATH"
   hash -r
+  command -v bun >/dev/null || die "host bun not on PATH"
   bun --version
   (cd "$src" && bun install > "$WORK/bun-install.log" 2>&1) \
     || { tail -40 "$WORK/bun-install.log" >&2; die "bun install failed"; }
