@@ -68,6 +68,8 @@ stage_bun() {
   mkdir -p "$WORK/host-bun"
   python3 -c "import zipfile; zipfile.ZipFile('$WORK/host-bun.zip').extractall('$WORK/host-bun')"
   HB="$WORK/host-bun/bun-linux-x64/bun"
+  # python zipfile.extractall drops the exec bits (ignores external_attr)
+  chmod +x "$HB" 2>/dev/null || true
   [ -x "$HB" ] || HB=$(find "$WORK/host-bun" -name bun -type f | head -1)
   "$HB" --version | grep -qx "$HOST_BUN_VERSION" || die "unexpected host bun version"
 
