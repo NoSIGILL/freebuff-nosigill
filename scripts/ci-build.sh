@@ -170,8 +170,8 @@ stage_build() {
     || { tail -40 "$WORK/bun-install.log" >&2; die "bun install failed"; }
   tail -3 "$WORK/bun-install.log"
 
-  log "pre-build the SDK (the CLI build depends on it)"
-  (cd "$src/sdk" && bun run build > "$WORK/build-sdk.log" 2>&1) \
+  log "pre-build the SDK (--no-types: the CLI consumes dist/index.mjs; dts-bundle-generator's ts.sys breaks under bun)"
+  (cd "$src/sdk" && bun run build --no-types > "$WORK/build-sdk.log" 2>&1) \
     || { tail -40 "$WORK/build-sdk.log" >&2; die "sdk build failed"; }
 
   log "pre-place the SSE2 opentui natives (the patched installBundle copies them)"
