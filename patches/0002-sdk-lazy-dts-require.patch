@@ -1,5 +1,5 @@
 diff --git a/sdk/scripts/build.ts b/sdk/scripts/build.ts
-index d97e978..0935e25 100644
+index d97e978..22b2610 100644
 --- a/sdk/scripts/build.ts
 +++ b/sdk/scripts/build.ts
 @@ -5,7 +5,10 @@ import { mkdir, cp, readFile, writeFile, rm } from 'fs/promises'
@@ -18,7 +18,7 @@ index d97e978..0935e25 100644
    if (withTypes) {
      console.log('📝 Generating and bundling TypeScript declarations...')
      try {
-+      const { generateDtsBundle } = require('dts-bundle-generator')
++        const { generateDtsBundle } = require('dts-bundle-generator')
        const [bundle] = generateDtsBundle(
          [
            {

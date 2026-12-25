@@ -1,5 +1,5 @@
 diff --git a/cli/scripts/build-binary.ts b/cli/scripts/build-binary.ts
-index cfd2388..4ee9650 100644
+index cfd2388..8b50609 100644
 --- a/cli/scripts/build-binary.ts
 +++ b/cli/scripts/build-binary.ts
 @@ -4,6 +4,7 @@ import { spawnSync, type SpawnSyncOptions } from 'child_process'
@@ -10,7 +10,21 @@ index cfd2388..4ee9650 100644
    existsSync,
    mkdirSync,
    readFileSync,
-@@ -352,6 +353,36 @@ function prepareOpenTuiNativeBundle(targetInfo: TargetInfo) {
+@@ -143,9 +144,11 @@ async function main() {
+     env: process.env,
+   })
+ 
+-  // Ensure SDK assets exist before compiling the CLI
++  // Ensure SDK assets exist before compiling the CLI.
++  // NoSIGILL: --no-types — the CLI consumes dist/index.mjs only, and
++  // dts-bundle-generator's ts.sys breaks under bun (see sdk patch 0002).
+   log('Building SDK dependencies...')
+-  runCommand('bun', ['run', '--cwd', '../sdk', 'build'], {
++  runCommand('bun', ['run', '--cwd', '../sdk', 'build', '--no-types'], {
+     cwd: cliRoot,
+     env: process.env,
+   })
+@@ -352,6 +355,36 @@ function prepareOpenTuiNativeBundle(targetInfo: TargetInfo) {
            ],
            { env: process.env },
          )
